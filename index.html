@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B-KING Philippines</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"> 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="bking.png">
+    
+    <style>
+        :root {
+            --primary-color: #ffc107;
+            --secondary-color: #e63946;
+            --dark-color: #0f172a;
+            --sidebar-width: 280px;
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f1f5f9;
+            overflow-x: hidden;
+            margin: 0;
+        }
+        .brand-font {
+            font-family: 'Bangers', cursive;
+            letter-spacing: 2px;
+        }
+        
+        #auth-container {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            display: flex;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        }
+
+        .auth-left {
+            flex: 1;
+            background-image: url('https://kimi-web-img.moonshot.cn/img/cba-design.com/b6299725b98b8f2e043cd5cb908e62ecdec145ae.jpg');
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            display: none;
+        }
+        
+        .auth-left::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to right, rgba(15, 23, 42, 0.3), rgba(15, 23, 42, 0.7));
+        }
+
+        .auth-right {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            position: relative;
+            width: 100%;
+        }
+
+        @media (min-width: 1024px) {
+            .auth-left {
+                display: block;
+            }
+            .auth-right {
+                width: 50%;
+            }
+        }
+
+        .logo-container {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .logo-img {
+            width: 120px;
+            height: auto;
+            margin-bottom: 1rem;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 420px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 2rem;
+            padding: 2.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            position: absolute;
+            visibility: hidden;
+            opacity: 0;
+        }
+
+        .auth-card.active {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .input-group-custom { position: relative; }
+        .auth-input {
+            background: rgba(255, 255, 255, 0.1) !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            color: white !important;
+            border-radius: 12px !important;
+            padding: 12px 16px !important;
+            padding-right: 45px !important;
+        }
+        .auth-input::placeholder { color: #94a3b8; }
+        .auth-input:focus {
+            background: rgba(255, 255, 255, 0.15) !important;
+            box-shadow: 0 0 0 3px rgba(255, 193, 7, 0.3) !important;
+        }
+        .pass-toggle {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            cursor: pointer;
+            z-index: 10;
+        }
+        .pass-toggle:hover { color: var(--primary-color); }
+
+        .sidebar {
+            background-color: var(--dark-color);
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            z-index: 1000;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .sidebar-logo-section {
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .sidebar-logo-container {
+            position: relative;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .sidebar-logo-img {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+            border-radius: 16px;
+            background: rgba(255,255,255,0.05);
+            padding: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .sidebar-logo-img:hover {
+            transform: scale(1.05);
+            background: rgba(255,255,255,0.1);
+        }
+        
+        .sidebar-logo-text {
+            font-family: 'Bangers', cursive;
+            font-size: 1.75rem;
+            color: var(--primary-color);
+            letter-spacing: 2px;
+            text-align: center;
+        }
+        
+        .sidebar-logo-edit {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 28px;
+            height: 28px;
+            background: rgba(255,193,7,0.2);
+            border: 1px solid rgba(255,193,7,0.4);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-color);
+            font-size: 12px;
+            cursor: pointer;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+        
+        .sidebar-logo-container:hover .sidebar-logo-edit {
+            opacity: 1;
+        }
+        
+        .sidebar-logo-edit:hover {
+            background: var(--primary-color);
+            color: var(--dark-color);
+            transform: scale(1.1);
+        }
+
+        .nav-link-custom {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 20px;
+            color: #94a3b8;
+            text-decoration: none;
+            border-radius: 12px;
+            margin: 4px 16px;
+            transition: all 0.3s;
+        }
+        .nav-link-custom:hover, .nav-link-custom.active {
+            background: rgba(255, 193, 7, 0.1);
+            color: var(--primary-color);
+        }
+        
+        .sidebar-nav {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem 0;
+        }
+        
+        .sidebar-footer {
+            padding: 1rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 2rem;
+            min-height: 100vh;
+            transition: all 0.4s;
+            display: none; 
+        }
+
+        @media (max-width: 1024px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.active { transform: translateX(0); }
+            .main-content { margin-left: 0; }
+        }
+
+        .burger-card, .order-row, .customer-card {
+            transition: all 0.3s ease;
+        }
+        .burger-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+        }
+
+        .btn-primary-custom {
+            background-color: var(--primary-color);
+            color: var(--dark-color);
+            font-weight: 700;
+            border-radius: 10px;
+            border: none;
+            transition: all 0.3s;
+        }
+        .btn-primary-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 193, 7, 0.4);
+            background-color: #f5b700;
+        }
+
+        #messageBox {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: none;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .section-panel {
+            display: none;
+            opacity: 0;
+        }
+        .section-panel.active {
+            display: block;
+            opacity: 1;
+        }
+
+        .empty-state {
+            padding: 4rem 2rem;
+            text-align: center;
+            color: #94a3b8;
+        }
+
+        .form-select-dark {
+            background-color: rgba(255, 255, 255, 0.1) !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            color: white !important;
+            border-radius: 12px !important;
+            padding: 12px 16px !important;
+        }
+        .form-select-dark option {
+            background-color: #1e293b;
+            color: white;
+        }
+        
+        .php-price {
+            color: #0038a8;
+            font-weight: 800;
+        }
+        
+        /* Logo Edit Modal Styles */
+        .logo-preview-box {
+            width: 120px;
+            height: 120px;
+            border: 2px dashed rgba(255,193,7,0.3);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            overflow: hidden;
+            background: rgba(255,255,255,0.05);
+        }
+        
+        .logo-preview-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            padding: 12px;
+        }
+        
+        .logo-preview-box i {
+            font-size: 2rem;
+            color: rgba(255,255,255,0.3);
+        }
+        
+        /* Category Filter Buttons */
+        .category-filter {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .category-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .category-btn.active {
+            background: var(--primary-color);
+            color: var(--dark-color);
+            border-color: var(--primary-color);
+        }
+        
+        .category-btn:not(.active) {
+            background: white;
+            color: #64748b;
+            border-color: #e2e8f0;
+        }
+        
+        .category-btn:not(.active):hover {
+            border-color: var(--primary-color);
+            color: var(--dark-color);
+        }
+        
+        .category-badge-classic { background: #dbeafe; color: #1e40af; }
+        .category-badge-signature { background: #fce7f3; color: #be185d; }
+        .category-badge-spicy { background: #fee2e2; color: #991b1b; }
+    </style>
+</head>
+<body>
+
+    <div id="messageBox" class="alert shadow-2xl border-l-4 p-4"></div>
+
+    <div id="auth-container">
+    
+        <div class="auth-left">
+            <div class="absolute bottom-10 left-10 text-white z-10">
+                <h2 class="text-4xl font-bold mb-2 brand-font">TASTE IS KING</h2>
+                <p class="text-lg opacity-80">Home of the Whopper® Philippines</p>
+            </div>
+        </div>
+
+        <div class="auth-right">
+            <div id="login-form" class="auth-card active">
+              
+                <div class="logo-container">
+                    <img src="bking.png" alt="Burger King Logo" class="logo-img mx-auto">
+                    <div class="brand-font text-4xl text-yellow-400">
+                        B-KING <span class="text-sm block text-white opacity-60">Philippines</span>
+                    </div>
+                    <p class="text-slate-400 text-sm mt-2">Staff Portal</p>
+                </div>
+                
+                <form onsubmit="handleLogin(event)">
+                    <div class="mb-4">
+                        <input type="email" id="login-email" class="form-control auth-input" placeholder="Email Address" required>
+                    </div>
+                    <div class="mb-4 input-group-custom">
+                        <input type="password" id="login-pass" class="form-control auth-input" placeholder="Password" required>
+                        <i class="fa-solid fa-eye-slash pass-toggle" onclick="togglePassVisibility('login-pass', this)"></i>
+                    </div>
+                    <div class="text-right mb-6">
+                        <a href="#" onclick="toggleAuth('forgot')" class="text-slate-400 text-xs hover:text-yellow-400 transition-colors">Forgot Password?</a>
+                    </div>
+                    <button type="submit" class="btn-primary-custom w-full py-3 mb-4">LOG IN</button>
+                    <p class="text-slate-400 text-sm text-center">
+                        New staff member? <a href="#" onclick="toggleAuth('register')" class="text-yellow-400 font-bold">Register here</a>
+                    </p>
+                </form>
+            </div>
+
+            <div id="register-form" class="auth-card">
+               
+                <div class="logo-container">
+                    <img src="bking.png" alt="Burger King Logo" class="logo-img mx-auto">
+                    <div class="brand-font text-4xl text-yellow-400">
+                        B-KING <span class="text-sm block text-white opacity-60">Philippines</span>
+                    </div>
+                    <p class="text-slate-400 text-sm mt-2">Staff Registration</p>
+                </div>
+                
+                <form onsubmit="handleRegister(event)">
+                    <div class="mb-4">
+                        <input type="text" id="reg-name" class="form-control auth-input" placeholder="Full Name" required>
+                    </div>
+                    <div class="mb-4">
+                        <input type="email" id="reg-email" class="form-control auth-input" placeholder="Email Address" required>
+                    </div>
+                    <div class="mb-6 input-group-custom">
+                        <input type="password" id="reg-pass" class="form-control auth-input" placeholder="Create Password" required>
+                        <i class="fa-solid fa-eye-slash pass-toggle" onclick="togglePassVisibility('reg-pass', this)"></i>
+                    </div>
+                    <button type="submit" class="btn-primary-custom w-full py-3 mb-4">REGISTER</button>
+                    <p class="text-slate-400 text-sm text-center">
+                        Already have an account? <a href="#" onclick="toggleAuth('login')" class="text-yellow-400 font-bold">Login here</a>
+                    </p>
+                </form>
+            </div>
+
+            <div id="forgot-form" class="auth-card">
+                
+                <div class="logo-container">
+                    <img src="bking.png" alt="Burger King Logo" class="logo-img mx-auto">
+                    <div class="brand-font text-4xl text-yellow-400">
+                        B-KING <span class="text-sm block text-white opacity-60">Philippines</span>
+                    </div>
+                </div>
+                
+                <h2 class="text-white text-xl font-bold mb-2 text-center">Recover Password</h2>
+                <p class="text-slate-400 text-xs mb-6 text-center">Enter your email to receive a password reset link.</p>
+                <form onsubmit="handleForgot(event)">
+                    <div class="mb-6">
+                        <input type="email" id="forgot-email" class="form-control auth-input" placeholder="Email Address" required>
+                    </div>
+                    <button type="submit" class="btn-primary-custom w-full py-3 mb-4">SEND RESET LINK</button>
+                    <p class="text-slate-400 text-sm text-center">
+                        <a href="#" onclick="toggleAuth('login')" class="text-yellow-400 font-bold">Back to Login</a>
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <aside id="sidebar" class="sidebar">
+        <div class="sidebar-logo-section">
+            <div class="sidebar-logo-container">
+                <img id="sidebarLogoImg" src="bking.png" alt="Logo" class="sidebar-logo-img">
+                <div class="sidebar-logo-text">B-KING</div>
+                <div class="sidebar-logo-edit" onclick="openLogoModal()" title="Change Logo">
+                    <i class="fa-solid fa-camera"></i>
+                </div>
+            </div>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-link-custom active" onclick="switchSection('dashboard', this)">
+                <i class="fa-solid fa-chart-line"></i> Dashboard
+            </a>
+            <a href="#" class="nav-link-custom" onclick="switchSection('menu', this)">
+                <i class="fa-solid fa-utensils"></i> Menu Manager
+            </a>
+            <a href="#" class="nav-link-custom" onclick="switchSection('orders', this)">
+                <i class="fa-solid fa-receipt"></i> Orders
+            </a>
+            <a href="#" class="nav-link-custom" onclick="switchSection('customers', this)">
+                <i class="fa-solid fa-users"></i> Customers
+            </a>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <a href="#" class="nav-link-custom text-red-400 hover:text-red-300" onclick="handleLogout()">
+                <i class="fa-solid fa-right-from-bracket"></i> Logout
+            </a>
+            <a href="#" class="nav-link-custom text-slate-500 text-xs" onclick="resetAllApp()">
+                <i class="fa-solid fa-trash-can"></i> Factory Reset
+            </a>
+        </div>
+    </aside>
+
+    <button id="sidebarToggle" onclick="toggleSidebar()" class="fixed bottom-6 left-6 lg:hidden bg-yellow-400 p-4 rounded-full shadow-lg z-[1001] hidden">
+        <i class="fa-solid fa-bars"></i>
+    </button>
+
+    <main id="main-content" class="main-content">
+        
+        <section id="section-dashboard" class="section-panel active">
+            <header class="mb-10">
+                <h1 id="welcome-msg" class="text-4xl font-extrabold text-slate-800 mb-2">Welcome Back!</h1>
+            </header>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+                <div class="glass-card p-6 rounded-3xl shadow-sm border-b-4 border-yellow-400">
+                    <p class="text-slate-400 text-sm font-semibold uppercase tracking-wider mb-2">Menu Items</p>
+                    <h2 id="totalItemsStat" class="text-4xl font-black text-slate-800">0</h2>
+                </div>
+                <div class="glass-card p-6 rounded-3xl shadow-sm border-b-4 border-blue-400">
+                    <p class="text-slate-400 text-sm font-semibold uppercase tracking-wider mb-2">Total Orders</p>
+                    <h2 id="totalOrdersStat" class="text-4xl font-black text-slate-800">0</h2>
+                </div>
+                <div class="glass-card p-6 rounded-3xl shadow-sm border-b-4 border-emerald-400">
+                    <p class="text-slate-400 text-sm font-semibold uppercase tracking-wider mb-2">Customers</p>
+                    <h2 id="totalCustStat" class="text-4xl font-black text-slate-800">0</h2>
+                </div>
+                <div class="glass-card p-6 rounded-3xl shadow-sm border-b-4 border-rose-400">
+                    <p class="text-slate-400 text-sm font-semibold uppercase tracking-wider mb-2">Revenue</p>
+                    <h2 id="totalRevenueStat" class="text-4xl font-black text-slate-800">₱0</h2>
+                </div>
+            </div>
+
+            <div class="bg-white p-8 rounded-3xl shadow-sm">
+                <h3 class="font-bold text-xl mb-6">Recent Activity</h3>
+                <div id="activityLog" class="space-y-4">
+                    <div class="flex items-center gap-3 text-slate-600">
+                        <div class="w-2 h-2 rounded-full bg-emerald-500"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="section-menu" class="section-panel">
+            <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
+                <div>
+                    <h1 class="text-3xl font-black text-slate-800">Menu Manager</h1>
+                    <p class="text-slate-500">Manage your burger menu by category</p>
+                </div>
+                <div class="flex gap-2">
+                    <button class="btn btn-outline-secondary" onclick="loadSampleProducts()">
+                        <i class="fa-solid fa-rotate mr-2"></i>Load Samples
+                    </button>
+                    <button class="btn btn-primary-custom px-6 py-3" data-bs-toggle="modal" data-bs-target="#burgerModal" onclick="prepareAdd()">
+                        <i class="fa-solid fa-plus mr-2"></i> Add Burger
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Category Filters -->
+            <div class="category-filter">
+                <button class="category-btn active" onclick="filterCategory('all', this)">All Items</button>
+                <button class="category-btn" onclick="filterCategory('Classic', this)">Classic</button>
+                <button class="category-btn" onclick="filterCategory('Signature', this)">Signature</button>
+                <button class="category-btn" onclick="filterCategory('Spicy', this)">Spicy</button>
+            </div>
+            
+            <div id="burgerGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8"></div>
+        </section>
+
+        <section id="section-orders" class="section-panel">
+            <div class="flex flex-col md:flex-row justify-between items-center mb-10 gap-4">
+                <div>
+                    <h1 class="text-3xl font-black text-slate-800">Orders</h1>
+                </div>
+                <button class="btn btn-primary-custom px-6 py-3" data-bs-toggle="modal" data-bs-target="#orderModal" onclick="prepareNewOrder()">
+                    <i class="fa-solid fa-plus mr-2"></i> Create Order
+                </button>
+            </div>
+            
+            <div class="bg-white rounded-3xl shadow-sm overflow-x-auto">
+                <table class="w-full text-left min-w-[600px]">
+                    <thead class="bg-slate-50 border-b">
+                        <tr>
+                            <th class="px-6 py-4 text-slate-500 font-semibold uppercase text-xs">Order ID</th>
+                            <th class="px-6 py-4 text-slate-500 font-semibold uppercase text-xs">Customer</th>
+                            <th class="px-6 py-4 text-slate-500 font-semibold uppercase text-xs">Items</th>
+                            <th class="px-6 py-4 text-slate-500 font-semibold uppercase text-xs">Total (₱)</th>
+                            <th class="px-6 py-4 text-slate-500 font-semibold uppercase text-xs">Status</th>
+                            <th class="px-6 py-4 text-slate-500 font-semibold uppercase text-xs">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ordersTableBody"></tbody>
+                </table>
+                <div id="emptyOrders" class="empty-state hidden">
+                    <i class="fa-solid fa-box-open text-5xl mb-4"></i>
+                    <p>No orders found.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="section-customers" class="section-panel">
+            <div class="flex flex-col md:flex-row justify-between items-center mb-10 gap-4">
+                <div>
+                    <h1 class="text-3xl font-black text-slate-800">Customers</h1>
+                </div>
+                <button class="btn btn-primary-custom px-6 py-3" data-bs-toggle="modal" data-bs-target="#customerModal" onclick="prepareAddCustomer()">
+                    <i class="fa-solid fa-user-plus mr-2"></i> Add Customer
+                </button>
+            </div>
+            <div id="customersGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            <div id="emptyCustomers" class="empty-state hidden">
+                <i class="fa-solid fa-user-slash text-5xl mb-4"></i>
+                <p>No customer records found.</p>
+            </div>
+        </section>
+
+    </main>
+
+    <div class="modal fade" id="logoModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-2xl rounded-3xl overflow-hidden" style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);">
+                <div class="modal-header border-0 py-4 px-4">
+                    <h5 class="modal-title text-white font-bold"><i class="fa-solid fa-image mr-2 text-yellow-400"></i>Change Logo</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                   
+                    <div class="logo-preview-box" id="logoPreviewBox">
+                        <img id="logoPreviewImg" src="" alt="Preview" style="display: none;">
+                        <i class="fa-solid fa-image" id="logoPreviewIcon"></i>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="block text-xs text-slate-400 mb-2 uppercase tracking-wider">Logo Image URL</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-slate-800 border-slate-700 text-slate-400">
+                                <i class="fa-solid fa-link"></i>
+                            </span>
+                            <input type="url" class="form-control bg-slate-800 border-slate-700 text-white" id="logoUrlInput" placeholder="" oninput="previewLogo(this.value)">
+                        </div>
+                        <small class="text-slate-500 mt-1 d-block">Enter a direct image URL (PNG, JPG, SVG)</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="block text-xs text-slate-400 mb-2 uppercase tracking-wider">Or choose default</label>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <button onclick="setLogoUrl('https://kimi-web-img.moonshot.cn/img/images.seeklogo.com/d02a5bfe5cd30b33c68af247fb91527d7e584404.png')" class="btn btn-sm btn-outline-secondary border-slate-600 text-slate-300 hover:bg-yellow-400 hover:text-slate-900 hover:border-yellow-400">
+                                <i class="fa-solid fa-burger mr-1"></i> BK
+                            </button>
+                            <button onclick="setLogoUrl('https://cdn-icons-png.flaticon.com/512/3075/3075977.png')" class="btn btn-sm btn-outline-secondary border-slate-600 text-slate-300 hover:bg-yellow-400 hover:text-slate-900 hover:border-yellow-400">
+                                <i class="fa-solid fa-burger mr-1"></i> Burger
+                            </button>
+                            <button onclick="setLogoUrl('https://cdn-icons-png.flaticon.com/512/1147/1147831.png')" class="btn btn-sm btn-outline-secondary border-slate-600 text-slate-300 hover:bg-yellow-400 hover:text-slate-900 hover:border-yellow-400">
+                                <i class="fa-solid fa-utensils mr-1"></i> Food
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <button onclick="saveLogo()" class="btn btn-primary-custom w-full py-3 mt-2">
+                        <i class="fa-solid fa-check mr-2"></i>Save Logo
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="burgerModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-2xl rounded-3xl overflow-hidden">
+                <div class="modal-header bg-slate-900 text-white border-0 py-6">
+                    <h5 class="modal-title brand-font text-3xl" id="modalTitle">Add Burger</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-8">
+                    <form id="burgerForm">
+                        <input type="hidden" id="burgerId">
+                        <div class="mb-4">
+                            <label class="block text-sm font-bold text-slate-700 mb-2">Burger Name</label>
+                            <input type="text" class="form-control rounded-xl p-3" id="burgerName" required>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-2">Price (₱)</label>
+                                <input type="number" step="0.01" class="form-control rounded-xl p-3" id="burgerPrice" required placeholder="">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-2">Category</label>
+                                <select class="form-select rounded-xl p-3" id="burgerCategory">
+                                    <option>Classic</option>
+                                    <option>Signature</option>
+                                    <option>Spicy</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-sm font-bold text-slate-700 mb-2">Image URL</label>
+                            <input type="url" class="form-control rounded-xl p-3" id="burgerImage" placeholder="" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary-custom w-full py-3">Save Item</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="orderModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-2xl rounded-3xl overflow-hidden">
+                <div class="modal-header bg-slate-900 text-white border-0 py-6">
+                    <h5 class="modal-title brand-font text-3xl">New Order</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-8">
+                    <form id="orderForm">
+                        <div class="mb-4">
+                            <label class="block text-sm font-bold text-slate-700 mb-2">Select Customer</label>
+                            <select class="form-select rounded-xl p-3" id="orderCustomer" required>
+                                <option value="">-- Select Customer --</option>
+                            </select>
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-sm font-bold text-slate-700 mb-2">Select Items</label>
+                            <div id="orderItemsContainer" class="space-y-2 max-h-40 overflow-y-auto border p-3 rounded-xl bg-slate-50">
+                            </div>
+                            <p class="text-xs text-slate-400 mt-1" id="orderTotalPreview">Total: ₱0.00</p>
+                        </div>
+                        <button type="submit" class="btn btn-primary-custom w-full py-3">Place Order</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="customerModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-2xl rounded-3xl overflow-hidden">
+                <div class="modal-header bg-slate-900 text-white border-0 py-6">
+                    <h5 class="modal-title brand-font text-3xl">Add Customer</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-8">
+                    <form id="customerForm">
+                        <div class="mb-4">
+                            <label class="block text-sm font-bold text-slate-700 mb-2">Full Name</label>
+                            <input type="text" class="form-control rounded-xl p-3" id="custName" required>
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-sm font-bold text-slate-700 mb-2">Email</label>
+                            <input type="email" class="form-control rounded-xl p-3" id="custEmail" required>
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-sm font-bold text-slate-700 mb-2">Phone</label>
+                            <input type="tel" class="form-control rounded-xl p-3" id="custPhone" placeholder="">
+                        </div>
+                        <button type="submit" class="btn btn-primary-custom w-full py-3">Save Customer</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+     
+        const CURRENCY_SYMBOL = '₱';
+        const EXCHANGE_RATE = 59.50; 
+        let burgers = JSON.parse(localStorage.getItem('burgers_ph_v3')) || [];
+        let users = JSON.parse(localStorage.getItem('bking_ph_users')) || [];
+        let currentUser = JSON.parse(localStorage.getItem('bking_ph_session')) || null;
+        let orders = JSON.parse(localStorage.getItem('bking_ph_orders')) || [];
+        let customers = JSON.parse(localStorage.getItem('bking_ph_customers')) || [];
+        
+        let sidebarLogo = localStorage.getItem('bking_sidebar_logo') || 'bking.png';
+        let currentFilter = 'all';
+
+        const burgerGrid = document.getElementById('burgerGrid');
+        const burgerForm = document.getElementById('burgerForm');
+        const burgerModal = new bootstrap.Modal(document.getElementById('burgerModal'));
+        
+        const orderForm = document.getElementById('orderForm');
+        const orderModal = new bootstrap.Modal(document.getElementById('orderModal'));
+        
+        const customerForm = document.getElementById('customerForm');
+        const customerModal = new bootstrap.Modal(document.getElementById('customerModal'));
+        
+        const logoModal = new bootstrap.Modal(document.getElementById('logoModal'));
+
+        const sampleProducts = [
+           
+            {
+                id: '1',
+                name: 'The Whopper',
+                price: 205.00,
+                category: 'Classic',
+                image: 'The Whopper.png'
+            },
+            {
+                id: '2',
+                name: 'Whopper Jr.',
+                price: 109.00,
+                category: 'Classic',
+                image: 'Whopper Jr.png'
+            },
+            {
+                id: '3',
+                name: 'Flame-Grilled Cheeseburger',
+                price: 76.00,
+                category: 'Classic',
+                image: 'Flame-Grilled Cheeseburger.png'
+            },
+            {
+                id: '4',
+                name: 'Flame-Grilled Double Cheeseburger',
+                price: 215.00,
+                category: 'Classic',
+                image: 'Flame-Grilled Double Cheeseburger.png'
+            },
+            {
+                id: '5',
+                name: 'X-tra Long Chicken Sandwich',
+                price: 139.00,
+                category: 'Classic',
+                image: 'X-tra Long Chicken Sandwich.png'
+            },
+          
+            {
+                id: '6',
+                name: '4-Cheese Whopper',
+                price: 259.00,
+                category: 'Signature',
+                image: '4-Cheese Whopper.png'
+            },
+            {
+                id: '7',
+                name: 'Bacon King',
+                price: 435.00,
+                category: 'Signature',
+                image: 'Bacon King.png'
+            },
+            {
+                id: '8',
+                name: 'Mushroom Swiss King',
+                price: 269.00,
+                category: 'Signature',
+                image: 'Mushroom Swiss King.png'
+            },
+            {
+                id: '9',
+                name: 'X-tra Long Chicken',
+                price: 125.00,
+                category: 'Signature',
+                image: 'X-tra Long Chicken.png'
+            },
+            {
+                id: '10',
+                name: 'Quarter Pound King',
+                price: 263.00,
+                category: 'Signature',
+                image: 'Quarter Pound King.png'
+            },
+           
+            {
+                id: '11',
+                name: 'Angriest Whopper',
+                price: 225.00,
+                category: 'Spicy',
+                image: 'Angriest Whopper.png'
+            },
+            {
+                id: '12',
+                name: 'Spicy Chicken King',
+                price: 205.00,
+                category: 'Spicy',
+                image: 'Spicy Chicken King.png'
+            },
+            {
+                id: '13',
+                name: 'BLT Spicy Chicken King',
+                price: 245.00,
+                category: 'Spicy',
+                image: 'BLT Spicy Chicken King.png'
+            },
+            {
+                id: '14',
+                name: 'Angriest 4-Cheese Whopper',
+                price: 279.00,
+                category: 'Spicy',
+                image: 'Angriest 4-Cheese Whopper.png'
+            },
+            {
+                id: '15',
+                name: 'Angriest X-tra Long Chicken',
+                price: 145.00,
+                category: 'Spicy',
+                image: 'Angriest X-tra Long Chicken.png'
+            }
+        ];
+
+        function saveData() {
+            localStorage.setItem('burgers_ph_v3', JSON.stringify(burgers));
+            localStorage.setItem('bking_ph_orders', JSON.stringify(orders));
+            localStorage.setItem('bking_ph_customers', JSON.stringify(customers));
+        }
+
+        function formatPrice(amount) {
+            return `${CURRENCY_SYMBOL}${parseFloat(amount).toFixed(2)}`;
+        }
+
+        function showNotification(msg, type = 'success') {
+            const box = document.getElementById('messageBox');
+            const borderColor = type === 'success' ? 'border-emerald-400' : 'border-rose-400';
+            box.className = `alert shadow-2xl border-l-4 p-4 bg-white ${borderColor} text-slate-800 transition-all`;
+            box.innerHTML = `<div class="flex items-center gap-3"><i class="fa-solid ${type === 'success' ? 'fa-check-circle text-emerald-500' : 'fa-exclamation-circle text-rose-500'}"></i><span class="font-bold">${msg}</span></div>`;
+            box.style.display = 'block';
+            gsap.fromTo(box, { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3 });
+            setTimeout(() => { 
+                gsap.to(box, { y: 20, opacity: 0, duration: 0.3, onComplete: () => box.style.display = 'none' });
+            }, 3000);
+        }
+
+        function loadSampleProducts() {
+            if (confirm('This will add 15 sample burgers (5 Classic, 5 Signature, 5 Spicy). Continue?')) {
+          
+                burgers = burgers.filter(b => !b.id.toString().startsWith('sample_'));
+                
+                sampleProducts.forEach(product => {
+                    const newProduct = {
+                        ...product,
+                        id: Date.now() + Math.random()
+                    };
+                    burgers.push(newProduct);
+                });
+                
+                saveData();
+                renderBurgers();
+                updateStats();
+                showNotification('15 sample products loaded successfully!');
+            }
+        }
+
+        function filterCategory(category, btn) {
+            currentFilter = category;
+            
+            document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            
+            renderBurgers();
+        }
+
+        function loadSidebarLogo() {
+            const logoImg = document.getElementById('sidebarLogoImg');
+            logoImg.src = sidebarLogo;
+        }
+        
+        function openLogoModal() {
+            document.getElementById('logoUrlInput').value = sidebarLogo;
+            previewLogo(sidebarLogo);
+            logoModal.show();
+        }
+        
+        function previewLogo(url) {
+            const previewImg = document.getElementById('logoPreviewImg');
+            const previewIcon = document.getElementById('logoPreviewIcon');
+            
+            if (url && url.trim() !== '') {
+                previewImg.src = url;
+                previewImg.style.display = 'block';
+                previewIcon.style.display = 'none';
+                
+                previewImg.onerror = function() {
+                    previewImg.style.display = 'none';
+                    previewIcon.style.display = 'block';
+                    previewIcon.className = 'fa-solid fa-circle-exclamation text-rose-500';
+                };
+                
+                previewImg.onload = function() {
+                    previewIcon.style.display = 'none';
+                };
+            } else {
+                previewImg.style.display = 'none';
+                previewIcon.style.display = 'block';
+                previewIcon.className = 'fa-solid fa-image';
+            }
+        }
+        
+        function setLogoUrl(url) {
+            document.getElementById('logoUrlInput').value = url;
+            previewLogo(url);
+        }
+        
+        function saveLogo() {
+            const newUrl = document.getElementById('logoUrlInput').value.trim();
+            
+            if (!newUrl) {
+                showNotification('Please enter a valid URL', 'error');
+                return;
+            }
+            
+            const testImg = new Image();
+            testImg.onload = function() {
+                sidebarLogo = newUrl;
+                localStorage.setItem('bking_sidebar_logo', sidebarLogo);
+                loadSidebarLogo();
+                logoModal.hide();
+                showNotification('Logo updated successfully!');
+            };
+            testImg.onerror = function() {
+                showNotification('Invalid image URL. Please check the link.', 'error');
+            };
+            testImg.src = newUrl;
+        }
+
+        function toggleAuth(type) {
+            const cards = {
+                login: document.getElementById('login-form'),
+                register: document.getElementById('register-form'),
+                forgot: document.getElementById('forgot-form')
+            };
+            const current = document.querySelector('.auth-card.active');
+            const target = cards[type];
+            if (current === target) return;
+
+            gsap.to(current, {
+                opacity: 0, x: -30, duration: 0.3, ease: "power2.in",
+                onComplete: () => {
+                    current.classList.remove('active');
+                    current.style.visibility = 'hidden';
+                    target.classList.add('active');
+                    target.style.visibility = 'visible';
+                    gsap.fromTo(target, { opacity: 0, x: 30 }, { opacity: 1, x: 0, duration: 0.5, ease: "power2.out" });
+                }
+            });
+        }
+
+        function togglePassVisibility(inputId, icon) {
+            const input = document.getElementById(inputId);
+            if (input.type === "password") {
+                input.type = "text";
+                icon.classList.replace('fa-eye-slash', 'fa-eye');
+            } else {
+                input.type = "password";
+                icon.classList.replace('fa-eye', 'fa-eye-slash');
+            }
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('reg-name').value;
+            const email = document.getElementById('reg-email').value;
+            const pass = document.getElementById('reg-pass').value;
+
+            if (users.find(u => u.email === email)) return showNotification("User already exists.", 'error');
+            users.push({ name, email, pass });
+            localStorage.setItem('bking_ph_users', JSON.stringify(users));
+            showNotification("Account created! Please login.");
+            toggleAuth('login');
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const pass = document.getElementById('login-pass').value;
+            const user = users.find(u => u.email === email && u.pass === pass);
+            if (user) {
+                currentUser = user;
+                localStorage.setItem('bking_ph_session', JSON.stringify(user));
+                enterApp();
+            } else {
+                showNotification("Invalid credentials.", 'error');
+            }
+        }
+
+        function handleForgot(e) {
+            e.preventDefault();
+            showNotification("Recovery link sent (simulated).");
+            setTimeout(() => toggleAuth('login'), 2000);
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('bking_ph_session');
+            location.reload();
+        }
+
+        function enterApp() {
+            gsap.to('#auth-container', { 
+                opacity: 0, duration: 0.8, 
+                onComplete: () => {
+                    document.getElementById('auth-container').style.display = 'none';
+                    document.getElementById('main-content').style.display = 'block';
+                    document.getElementById('sidebarToggle').classList.remove('hidden');
+                    document.getElementById('welcome-msg').innerText = `Welcome, ${currentUser.name}!`;
+                    gsap.fromTo('#main-content', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5 });
+                    loadSidebarLogo();
+                    init();
+                }
+            });
+        }
+
+        function init() {
+            renderBurgers();
+            renderOrders();
+            renderCustomers();
+            updateStats();
+        }
+
+        function switchSection(sectionId, element) {
+            document.querySelectorAll('.nav-link-custom').forEach(l => l.classList.remove('active'));
+            element.classList.add('active');
+            const currentActive = document.querySelector('.section-panel.active');
+            const targetSection = document.getElementById(`section-${sectionId}`);
+            if (currentActive === targetSection) return;
+
+            gsap.to(currentActive, { 
+                opacity: 0, y: -10, duration: 0.2, 
+                onComplete: () => {
+                    currentActive.classList.remove('active');
+                    targetSection.classList.add('active');
+                    gsap.fromTo(targetSection, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.3 });
+                } 
+            });
+            if (window.innerWidth < 1024) toggleSidebar();
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+        }
+
+        function updateStats() {
+            document.getElementById('totalItemsStat').innerText = burgers.length;
+            document.getElementById('totalOrdersStat').innerText = orders.length;
+            document.getElementById('totalCustStat').innerText = customers.length;
+            
+            const revenue = orders.reduce((sum, o) => sum + parseFloat(o.total), 0);
+            document.getElementById('totalRevenueStat').innerText = formatPrice(revenue);
+        }
+
+        function getCategoryBadgeClass(category) {
+            switch(category) {
+                case 'Classic': return 'category-badge-classic';
+                case 'Signature': return 'category-badge-signature';
+                case 'Spicy': return 'category-badge-spicy';
+                default: return 'bg-slate-100 text-slate-500';
+            }
+        }
+
+        function renderBurgers() {
+            burgerGrid.innerHTML = '';
+            
+            let filteredBurgers = burgers;
+            if (currentFilter !== 'all') {
+                filteredBurgers = burgers.filter(b => b.category === currentFilter);
+            }
+            
+            if (filteredBurgers.length === 0) {
+                burgerGrid.innerHTML = `
+                    <div class="col-span-full empty-state">
+                        <i class="fa-solid fa-utensils text-5xl mb-4"></i>
+                        <p>${currentFilter === 'all' ? 'Menu is empty. Add burgers or load sample products!' : `No ${currentFilter} items found.`}</p>
+                        ${currentFilter === 'all' ? '<button class="btn btn-primary-custom mt-4" onclick="loadSampleProducts()"><i class="fa-solid fa-rotate mr-2"></i>Load Sample Products</button>' : ''}
+                    </div>
+                `;
+                return;
+            }
+            
+            filteredBurgers.forEach(b => {
+                const categoryClass = getCategoryBadgeClass(b.category);
+                burgerGrid.innerHTML += `
+                    <div class="bg-white rounded-[2rem] overflow-hidden shadow-sm burger-card border p-2 group">
+                        <div class="h-48 overflow-hidden rounded-[1.5rem] bg-slate-100 relative">
+                            <img src="${b.image}" class="w-full h-full object-cover transition-transform group-hover:scale-110" onerror="this.src='https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&q=80&w=400'">
+                            <span class="absolute top-3 right-3 ${categoryClass} px-3 py-1 rounded-full text-xs font-bold uppercase">${b.category}</span>
+                        </div>
+                        <div class="p-4">
+                            <div class="flex justify-between items-start mb-1">
+                                <h3 class="font-bold text-lg">${b.name}</h3>
+                            </div>
+                            <p class="php-price text-xl mb-4">${formatPrice(b.price)}</p>
+                            <div class="flex gap-2">
+                                <button onclick="editBurger(${b.id})" class="flex-1 bg-slate-100 py-2 rounded-xl text-xs font-bold hover:bg-yellow-400">EDIT</button>
+                                <button onclick="deleteBurger(${b.id})" class="flex-1 bg-rose-50 py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-600 hover:text-white">DELETE</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function prepareAdd() {
+            document.getElementById('modalTitle').innerText = "Add New Burger";
+            burgerForm.reset();
+            document.getElementById('burgerId').value = '';
+        }
+
+        function editBurger(id) {
+            const b = burgers.find(x => x.id === id);
+            document.getElementById('burgerId').value = b.id;
+            document.getElementById('burgerName').value = b.name;
+            document.getElementById('burgerPrice').value = b.price;
+            document.getElementById('burgerCategory').value = b.category;
+            document.getElementById('burgerImage').value = b.image;
+            document.getElementById('modalTitle').innerText = "Edit Item";
+            burgerModal.show();
+        }
+
+        function deleteBurger(id) {
+            if(confirm("Delete this item?")) {
+                burgers = burgers.filter(b => b.id !== id);
+                saveData();
+                init();
+                showNotification("Item removed.");
+            }
+        }
+
+        burgerForm.onsubmit = (e) => {
+            e.preventDefault();
+            const id = document.getElementById('burgerId').value;
+            const newBurger = {
+                id: id ? parseInt(id) : Date.now(),
+                name: document.getElementById('burgerName').value,
+                price: document.getElementById('burgerPrice').value,
+                category: document.getElementById('burgerCategory').value,
+                image: document.getElementById('burgerImage').value
+            };
+
+            if (id) {
+                const idx = burgers.findIndex(b => b.id === parseInt(id));
+                burgers[idx] = newBurger;
+            } else {
+                burgers.push(newBurger);
+            }
+
+            burgerModal.hide();
+            saveData();
+            init();
+            showNotification("Menu updated!");
+        };
+
+        function renderOrders() {
+            const table = document.getElementById('ordersTableBody');
+            const empty = document.getElementById('emptyOrders');
+            table.innerHTML = '';
+            
+            if (orders.length === 0) {
+                empty.classList.remove('hidden');
+                table.parentElement.querySelector('thead').classList.add('hidden');
+            } else {
+                empty.classList.add('hidden');
+                table.parentElement.querySelector('thead').classList.remove('hidden');
+                orders.forEach(o => {
+                    const statusClass = o.status === 'Pending' ? 'bg-yellow-100 text-yellow-700' : 
+                                        o.status === 'Preparing' ? 'bg-blue-100 text-blue-700' : 
+                                        o.status === 'Ready' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-700';
+                    
+                    table.innerHTML += `
+                        <tr class="border-b hover:bg-slate-50 transition-colors">
+                            <td class="px-6 py-4 font-mono text-xs">#${o.id.toString().slice(-4)}</td>
+                            <td class="px-6 py-4 font-semibold">${o.customerName}</td>
+                            <td class="px-6 py-4 text-xs text-slate-500">${o.items.map(i => i.name).join(', ')}</td>
+                            <td class="px-6 py-4 font-bold php-price">${formatPrice(o.total)}</td>
+                            <td class="px-6 py-4">
+                                <span class="px-3 py-1 rounded-full text-[10px] font-bold uppercase ${statusClass}">${o.status}</span>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="flex gap-1">
+                                    ${o.status !== 'Completed' ? `
+                                    <button onclick="nextOrderStatus(${o.id})" class="p-2 hover:bg-emerald-100 rounded-lg text-emerald-600" title="Next Status">
+                                        <i class="fa-solid fa-arrow-right"></i>
+                                    </button>` : ''}
+                                    <button onclick="deleteOrder(${o.id})" class="p-2 hover:bg-rose-100 rounded-lg text-rose-600" title="Delete">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>`;
+                });
+            }
+        }
+
+        function prepareNewOrder() {
+            orderForm.reset();
+            document.getElementById('orderTotalPreview').innerText = `Total: ${formatPrice(0)}`;
+            
+            const custSelect = document.getElementById('orderCustomer');
+            custSelect.innerHTML = '<option value="">-- Select Customer --</option>';
+            customers.forEach(c => {
+                custSelect.innerHTML += `<option value="${c.id}" data-name="${c.name}">${c.name}</option>`;
+            });
+
+            const itemContainer = document.getElementById('orderItemsContainer');
+            itemContainer.innerHTML = '';
+            if(burgers.length === 0) {
+                itemContainer.innerHTML = '<p class="text-xs text-red-500">No items in menu. Add burgers first.</p>';
+                return;
+            }
+            burgers.forEach(b => {
+                itemContainer.innerHTML += `
+                    <div class="flex items-center justify-between">
+                        <label class="flex items-center gap-2 text-sm">
+                            <input type="checkbox" class="order-item-check form-check-input" value="${b.id}" data-price="${b.price}" onchange="updateOrderTotal()">
+                            ${b.name} <span class="text-slate-400">(${formatPrice(b.price)})</span>
+                        </label>
+                    </div>
+                `;
+            });
+        }
+
+        function updateOrderTotal() {
+            const checks = document.querySelectorAll('.order-item-check:checked');
+            let total = 0;
+            checks.forEach(c => total += parseFloat(c.dataset.price));
+            document.getElementById('orderTotalPreview').innerText = `Total: ${formatPrice(total)}`;
+        }
+
+        orderForm.onsubmit = (e) => {
+            e.preventDefault();
+            const custSelect = document.getElementById('orderCustomer');
+            const custId = custSelect.value;
+            const custName = custSelect.options[custSelect.selectedIndex].dataset.name;
+
+            if(!custId) return showNotification("Please select a customer.", 'error');
+
+            const selectedItems = [];
+            let total = 0;
+            document.querySelectorAll('.order-item-check:checked').forEach(c => {
+                const b = burgers.find(x => x.id == c.value);
+                selectedItems.push({ id: b.id, name: b.name, price: b.price });
+                total += parseFloat(b.price);
+            });
+
+            if(selectedItems.length === 0) return showNotification("Please select at least one item.", 'error');
+
+            const newOrder = {
+                id: Date.now(),
+                customerId: custId,
+                customerName: custName,
+                items: selectedItems,
+                total: total,
+                status: 'Pending',
+                date: new Date().toLocaleString()
+            };
+
+            orders.unshift(newOrder);
+            saveData();
+            orderModal.hide();
+            init();
+            showNotification(`Order #${newOrder.id.toString().slice(-4)} Created! Total: ${formatPrice(total)}`);
+        };
+
+        function nextOrderStatus(id) {
+            const o = orders.find(x => x.id === id);
+            const flow = ['Pending', 'Preparing', 'Ready', 'Completed'];
+            const currentIndex = flow.indexOf(o.status);
+            if(currentIndex < flow.length - 1) {
+                o.status = flow[currentIndex + 1];
+                saveData();
+                renderOrders();
+                showNotification(`Order #${id.toString().slice(-4)} updated to ${o.status}`);
+            }
+        }
+
+        function deleteOrder(id) {
+            if(confirm("Delete this order?")) {
+                orders = orders.filter(o => o.id !== id);
+                saveData();
+                init();
+                showNotification("Order deleted.");
+            }
+        }
+
+        function renderCustomers() {
+            const grid = document.getElementById('customersGrid');
+            const empty = document.getElementById('emptyCustomers');
+            grid.innerHTML = '';
+
+            if (customers.length === 0) {
+                empty.classList.remove('hidden');
+            } else {
+                empty.classList.add('hidden');
+                customers.forEach(c => {
+                    grid.innerHTML += `
+                        <div class="bg-white p-6 rounded-3xl shadow-sm border hover:shadow-md transition-shadow customer-card">
+                            <div class="flex justify-between items-start">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-12 h-12 bg-yellow-400 rounded-full flex items-center justify-center font-bold text-slate-800 text-xl">
+                                        ${c.name.charAt(0)}
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-lg">${c.name}</h4>
+                                        <p class="text-xs text-slate-400">${c.email}</p>
+                                    </div>
+                                </div>
+                                <button onclick="deleteCustomer(${c.id})" class="text-slate-300 hover:text-rose-500 transition-colors p-2">
+                                    <i class="fa-solid fa-trash-can text-xs"></i>
+                                </button>
+                            </div>
+                            <div class="mt-4 pt-4 border-t border-dashed text-xs text-slate-500 flex justify-between">
+                                <span><i class="fa-solid fa-phone mr-1"></i> ${c.phone || 'No phone'}</span>
+                                <span><i class="fa-solid fa-receipt mr-1"></i> ${orders.filter(o => o.customerId == c.id).length} Orders</span>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+        }
+
+        function prepareAddCustomer() {
+            customerForm.reset();
+        }
+
+        customerForm.onsubmit = (e) => {
+            e.preventDefault();
+            const newCust = {
+                id: Date.now(),
+                name: document.getElementById('custName').value,
+                email: document.getElementById('custEmail').value,
+                phone: document.getElementById('custPhone').value
+            };
+
+            if(customers.find(c => c.email === newCust.email)) {
+                return showNotification("Customer with this email already exists.", 'error');
+            }
+
+            customers.push(newCust);
+            saveData();
+            customerModal.hide();
+            init();
+            showNotification("Customer Added!");
+        };
+
+        function deleteCustomer(id) {
+            if(confirm("Delete this customer? This won't delete their past orders.")) {
+                customers = customers.filter(c => c.id !== id);
+                saveData();
+                init();
+                showNotification("Customer removed.");
+            }
+        }
+
+        function resetAllApp() {
+            if(confirm("Factory Reset: Clear ALL data?")) {
+                localStorage.clear();
+                location.reload();
+            }
+        }
+
+        window.onload = () => {
+            if (currentUser) {
+                document.getElementById('auth-container').style.display = 'none';
+                document.getElementById('main-content').style.display = 'block';
+                document.getElementById('sidebarToggle').classList.remove('hidden');
+                document.getElementById('welcome-msg').innerText = `Welcome, ${currentUser.name}!`;
+                loadSidebarLogo();
+                init();
+            } else {
+                gsap.from('.auth-card.active', { opacity: 0, scale: 0.9, duration: 1, ease: "back.out(1.7)" });
+            }
+        };
+    </script>
+</body>
+</html>
